@@ -38,7 +38,7 @@ async function runCompletion (message) {
     const response = await result.response;
 
     // Check for successful generation
-    if (response.promptFeedback.blockReason == null) {
+    if (!response.promptFeedback?.blockReason) {   // absent on a normal answer
       const text = response.text();
       console.log(text);
       return text;

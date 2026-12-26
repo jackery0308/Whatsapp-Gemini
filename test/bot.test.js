@@ -31,7 +31,7 @@ async function send(body) {
 
 test.beforeEach(t => {
   prompts = [];
-  generate = () => ({ response: { promptFeedback: {}, text: () => 'answer' } });
+  generate = () => ({ response: { text: () => 'answer' } });   // as the real API: no promptFeedback
   t.mock.method(console, 'log', () => {});
   t.mock.method(console, 'error', () => {});
 });
