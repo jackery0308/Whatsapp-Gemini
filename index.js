@@ -18,16 +18,20 @@ client.initialize();
 // Set Gemini API key from environment variable
 const genAI = new GoogleGenerativeAI(process.env.Gemini_API_KEY);
 
-client.on('message', message => {
-  console.log(message.from.toString() + ":");
-  console.log(message.body);
-
-  runCompletion(message.body).then(result => message.reply(result));  
+// Only messages starting with # are questions for the bot. Anything else is a normal chat
+// and must never get an automatic reply.
+client.on('message', async message => {
+  const question = message.body.startsWith('#') ? message.body.slice(1).trim() : '';
+  if (!question) return;
+  try {
+    await message.reply(await runCompletion(question));
+  } catch (error) {
+    console.error(error);
+  }
 });
- 
+
 async function runCompletion (message) {
-  // For text-only input, use the gemini-pro model
-  const model = genAI.getGenerativeModel({ model: "gemini-pro"});
+  const model = genAI.getGenerativeModel({ model: process.env.GEMINI_MODEL || "gemini-flash-latest" });
 
   try {
     const result = await model.generateContent(message);
@@ -54,6 +58,6 @@ async function runCompletion (message) {
     }
   } catch (Ex) {
     console.error(Ex);
-    return `Unexpected error: ${Ex.message}`;
+    return "Sorry, I couldn't answer that just now.";   // details stay in the console
   }
 }
